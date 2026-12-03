@@ -24,8 +24,6 @@ Foxlet Translate brings offline translation to Android apps. Once models are dow
 - **An SDK of about 2.8 MB:** models download on demand and are not bundled with the AAR. Integrating the release does not require the NDK or CMake.
 - **Optimized for ARM64 phones:** Foxlet automatically selects a CPU kernel and lets you tune threading and model retention for your workload.
 
-[Xunye](https://github.com/yanfan-cn/xunye/releases/tag/v1.0.8) uses Foxlet to translate web pages and novel chapters. [BiBi Keyboard](https://github.com/BryceWG/BiBi-Keyboard/blob/v4.7.0/app/src/main/java/com/brycewg/asrkb/translation/TranslationPipeline.kt) uses it to translate dictated text offline.
-
 **Like Foxlet or find it useful in your project? Give it a ⭐ [on GitHub](https://github.com/yinvoke/foxlet-translate).**
 
 ## Documentation

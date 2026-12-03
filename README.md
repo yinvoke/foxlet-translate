@@ -24,8 +24,6 @@ Foxlet Translate 给 Android 应用加上离线翻译。下载模型后，文本
 - **约 2.8 MB 的 SDK**：模型按需下载，不随 AAR 打包。集成发行版无需安装 NDK 或 CMake。
 - **为 ARM64 手机优化**：根据 CPU 能力自动选择推理内核，可按场景调整线程和模型驻留策略。
 
-[巡页](https://github.com/yanfan-cn/xunye/releases/tag/v1.0.8) 用 Foxlet 翻译网页和小说章节；[说点啥](https://github.com/BryceWG/BiBi-Keyboard/blob/v4.7.0/app/src/main/java/com/brycewg/asrkb/translation/TranslationPipeline.kt) 用它在手机上离线翻译语音转写的文本。
-
 **觉得 Foxlet 不错或对你的项目有帮助？欢迎在 [GitHub 点个 ⭐ Star](https://github.com/yinvoke/foxlet-translate)。**
 
 ## 文档入口

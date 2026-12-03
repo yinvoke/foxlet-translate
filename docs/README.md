@@ -1,13 +1,13 @@
 # Foxlet Translate 文档
 
-本索引按接入、开发和验证用途组织文档。[根 README](../README.md) 介绍项目定位、性能、接入方式和限制；[benchmark/data/](../benchmark/data/README.md) 按版本保存性能证据。
+本索引按接入、开发和验证用途组织文档。[根 README](../README.md) 介绍项目亮点、性能和兼容性；[benchmark/data/](../benchmark/data/README.md) 按版本保存性能证据。
 
-[English README](../README.en.md) 提供英文项目介绍与发行 AAR 接入步骤。
+[English README](../README.en.md) 提供英文项目介绍。
 
 ## 使用者
 
 - [快速开始](getting-started.md)：引入 AAR、准备与更新模型、管理本地版本、调用 Kotlin API、处理生命周期。
-- [支持的语言模型](../registry.json)：Mozilla 模型索引，包含下载地址、SHA-256 和文件大小。
+- [支持的语言模型](supported-models.md)：覆盖语言、完整语向、模型大小，以及 Mozilla 下载索引。
 - [第三方许可说明](../NOTICE)：代码、运行库、模型和评测数据的许可范围及随包声明。
 - [SMMLA 兼容性清单](smmla-compatibility.md)：已经验证过 i8mm/SMMLA 路径的设备。
 
@@ -16,7 +16,8 @@
 - [分句设计与规则配置](sentence-segmentation.md)：Unicode 句界、语言规则、自定义缩写及原生适配。
 - [代码结构与运行时架构](architecture.md)：Android、JNI、Bergamot/Marian 引擎、工具和模型之间的边界。
 - [公开 API 与签名快照](public-api.md)：客户端职责、行为契约、JVM 签名检查及更新方法。
-- [构建与测试](benchmarking.md)：本地构建、单元测试、主机 smoke 和真机验证入口。
+- [构建](build.md)：工具链、AAR 和示例 APK 构建命令及产物路径。
+- [测试与基准](benchmarking.md)：单元测试、主机 smoke 和真机验证。
 - [发布指南](releasing.md)：发行构建、CI 门禁、版本管理与发布方法。
 - [贡献指南](../CONTRIBUTING.md)：改动范围、上游 vendor 规则、验证要求和文档约定。
 - [上游来源与升级](../engine/UPSTREAM.md)：引擎 vendor 来源、裁剪范围和 re-vendor 流程。

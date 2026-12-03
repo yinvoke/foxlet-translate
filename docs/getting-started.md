@@ -1,5 +1,7 @@
 # 快速开始
 
+[简体中文](#快速开始) · [English](#quick-start)
+
 本文使用 0.4.0 起提供的统一 API，与 0.3.x 的旧入口不兼容。包名为 `io.github.yinvoker.foxlet`。发行 AAR 与 SDK 示例见 [v0.5.0 Release](https://github.com/yinvoke/foxlet-translate/releases/tag/v0.5.0)，也可按下方步骤从源码构建。
 
 支持 Android 9+、arm64-v8a。直接使用发行 AAR 无需安装 NDK / CMake；宿主 Java / Kotlin JVM target 使用 17。只有从源码构建 SDK 时才需要仓库指定的 JDK 17、Android SDK 36、NDK 29.0.13113456 与 CMake 3.31.6。
@@ -14,7 +16,7 @@
 - [SDK 示例 APK](https://github.com/yinvoke/foxlet-translate/releases/download/v0.5.0/foxlet-sdk-example-v0.5.0.apk)：直接安装体验模型准备、翻译、更新检查和清理，使用开发签名。
 - [SHA256SUMS](https://github.com/yinvoke/foxlet-translate/releases/download/v0.5.0/SHA256SUMS)：用于校验下载文件。
 
-0.5.0 AAR 约 2.8 MB，AAR 和 SDK 示例均不携带模型。首次准备需要联网下载对应模型（英→简体中文约 52 MB）；准备完成后可断网翻译。
+0.5.0 AAR 约 2.8 MB，AAR 和 SDK 示例均不携带模型。首次准备需要联网下载对应模型（英→简体中文约 52 MB）；准备完成后可断网翻译。其他语向见[支持的语言模型](supported-models.md)。
 
 将 AAR 保存到宿主的 `app/libs/foxlet-v0.5.0.aar`，在 `app/build.gradle.kts` 中显式声明文件依赖和协程依赖：
 
@@ -51,7 +53,7 @@ Maven Central 发布配置已准备，但尚未上线；当前通过发行 AAR �
 adb install -r sdk-example/build/outputs/apk/release/sdk-example-release.apk
 ```
 
-源码构建产物为 `foxlet/build/outputs/aar/foxlet-release.aar`，与发行附件的版本化文件名不同。`sdk-example/` 消费最终 AAR 并启用 R8；`benchmark/app/` 是独立评测 app。工具链与设备检查见 [构建与测试](benchmarking.md)。
+源码构建产物为 `foxlet/build/outputs/aar/foxlet-release.aar`，与发行附件的版本化文件名不同。`sdk-example/` 消费最终 AAR 并启用 R8；`benchmark/app/` 是独立评测 app。工具链与设备检查见 [构建](build.md)。
 
 ## 2. 客户端创建与作用域
 
@@ -234,3 +236,81 @@ try {
 ## 9. 许可
 
 AAR 中的 `io/github/yinvoker/foxlet/licenses/` 包含 NOTICE、第三方许可和 SOURCE.txt，SDK 示例提供展示入口。当前源码构建的 AAR 使用 MIT 许可的自有规则，不包含 Moses 数据；历史 v0.4.0 下载的许可范围不变。模型单独受 MPL-2.0 约束。AAR/SDK 示例不含 FLORES-200，评测材料出处见 [评测引用](../benchmark/data/CITATION.md)。
+
+## Quick start
+
+**0.5.0** retains the unified `Foxlet` client API introduced in 0.4.0. Upgrading from 0.3.x requires updating call sites and recompiling. The full [Kotlin API guide](#2-客户端创建与作用域) is above.
+
+### 1. Download a release package
+
+Download an AAR from [v0.5.0 Release](https://github.com/yinvoke/foxlet-translate/releases/tag/v0.5.0). AAR integration requires neither a repository checkout nor the NDK / CMake:
+
+| File | Purpose |
+|---|---|
+| [foxlet-v0.5.0.aar](https://github.com/yinvoke/foxlet-translate/releases/download/v0.5.0/foxlet-v0.5.0.aar) | v0.5.0 SDK |
+| [foxlet-sdk-example-v0.5.0.apk](https://github.com/yinvoke/foxlet-translate/releases/download/v0.5.0/foxlet-sdk-example-v0.5.0.apk) | Installable demo of model management and offline translation; uses a development signing key |
+| [SHA256SUMS](https://github.com/yinvoke/foxlet-translate/releases/download/v0.5.0/SHA256SUMS) | SHA-256 checksums for release files |
+
+The 0.5.0 AAR is about **2.8 MB**. Neither the AAR nor the SDK example includes translation models. Preparing a language pair for the first time requires a network download: English → Simplified Chinese is about **52 MB**, for example. Translation works offline once the model is ready. See the [model list](supported-models.md#supported-language-models) for download sizes.
+
+> 0.5.0 provides a single AAR with project-maintained multilingual sentence rules and Android SentencePiece training code removed. The archived pre-release AAR measured 2,809,980 bytes, 25.75% smaller than v0.4.0; use the release assets for final sizes and checksums. See the [sentence segmentation design](sentence-segmentation.md).
+
+### 2. Add dependencies and permissions
+
+Save the AAR as `app/libs/foxlet-v0.5.0.aar` in the host app. Add the following to `app/build.gradle.kts`:
+
+```kotlin
+android {
+    defaultConfig { minSdk = 28 }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation(files("libs/foxlet-v0.5.0.aar"))
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+}
+```
+
+A local AAR carries no Maven dependency metadata, so the coroutine dependency must be declared explicitly. Also set the host app's Kotlin JVM target to 17.
+
+Maven Central publishing is configured but **has not been released to Central**. Use the AAR integration above for now.
+
+Add the network permission for model downloads and update checks to the host `AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+```
+
+### 3. Prepare a model and translate
+
+Keep one `Foxlet` client for the application. Its model directory and translation configuration are bound at creation. The default directory is `noBackupFilesDir/translation-models`:
+
+```kotlin
+import io.github.yinvoker.foxlet.*
+
+val foxlet = Foxlet.create(context) {
+    translation { threading = Threading.Fixed(2) }
+}
+try {
+    val pair = LanguagePair("en", "zh-Hans")
+    val model = foxlet.models.prepare(pair)
+    val text = foxlet.translator.translate("Hello, world!", model)
+    val batch = foxlet.translator.translate(listOf("Good morning.", "Thank you."), model)
+    val updates = foxlet.models.checkUpdates(setOf(pair))
+    val cleanup = foxlet.models.cleanup(keep = setOf(model.id))
+} finally {
+    foxlet.shutdown()
+}
+```
+
+Run this example in a coroutine or a `suspend` function, including `Foxlet.create` and `shutdown`. The example closes the client when it finishes; in an application, share one client between pages and close it when it is no longer needed.
+
+`prepare` uses the latest usable local installation, or downloads the bundled model version if none is available. Use `PreparePolicy.LocalOnly` to restrict preparation to installed models. Download, prepare, and lookup operations return `InstalledModel`, which can be used for translation or deletion. `checkUpdates` reads the remote index; `download(update.target)` installs a specific update.
+
+Threading defaults to `Threading.Fixed(1)`. You can select a fixed count or `Threading.Auto(Workload.SINGLE/BATCH/PIVOT)`; `translator.threadingInfo` exposes the actual configuration. Models unload after 60 idle seconds by default. Retention options are `ModelRetention.Idle`, `AfterRequest`, and `UntilShutdown`. `unloadModels` releases runtime memory; `models.delete/cleanup` manages files on disk.
+
+Model files stay immutable during use. Updates install into separate directories, and subsequent translations explicitly select the new model. Only one client may be active per process. `shutdown` waits for an in-flight native batch to finish and releases resources; a new client can be created after shutdown completes.
+
+For configuration, download progress, errors, pivot translation, and external models, see the [full Kotlin API guide](#2-客户端创建与作用域) above. For source builds, see [Build](build.md#build).

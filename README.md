@@ -7,22 +7,33 @@
 **面向 Android 的高性能本地翻译库：离线、隐私友好、针对 ARM 移动芯片优化**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)](#-构建)
+[![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)](#-兼容配置)
 [![Release](https://img.shields.io/badge/release-v0.5.0-blue)](https://github.com/yinvoke/foxlet-translate/releases/tag/v0.5.0)
 [![minSdk](https://img.shields.io/badge/minSdk-28-blue)](#-兼容配置)
 [![ABI](https://img.shields.io/badge/ABI-arm64--v8a-orange)](#-兼容配置)
 
-[兼容配置](#-兼容配置) · [特性](#-特性) · [快速开始](#-快速开始) · [构建](#-构建) · [文档索引](docs/README.md) · [路线图](#-2026-roadmap)
+[下载 SDK 与示例](https://github.com/yinvoke/foxlet-translate/releases/tag/v0.5.0) · [快速开始](docs/getting-started.md) · [语言模型](docs/supported-models.md) · [构建](docs/build.md) · [Roadmap](#roadmap)
 
 </div>
 
 ---
 
-Foxlet Translate 是面向 Android 的高性能离线翻译库，基于 Mozilla [Firefox Translations](https://github.com/mozilla/translations) 使用的 [Bergamot](https://browser.mt/) 引擎、Marian 推理运行时与 Mozilla 翻译模型，提供 Kotlin API 和可直接集成的 AAR。
+Foxlet Translate 给 Android 应用加上离线翻译。下载模型后，文本始终留在设备上。SDK 基于 Firefox Translations 使用的 [Bergamot](https://browser.mt/) 引擎、Marian 推理运行时和 Mozilla 模型，提供 Kotlin API 和可直接集成的 AAR。
 
-当前发行版：**[0.5.0](https://github.com/yinvoke/foxlet-translate/releases/tag/v0.5.0)**。下载与接入示例使用此版本；[基准结果与已知限制](benchmark/data/v0.5.0/README.md)已归档。
+- **54 种语言**：内置索引覆盖 106 个翻译语向，支持通过英语中转，例如日语 → 英语 → 中文。
+- **约 2.8 MB 的 SDK**：模型按需下载，不随 AAR 打包。集成发行版无需安装 NDK 或 CMake。
+- **为 ARM64 手机优化**：根据 CPU 能力自动选择推理内核，可按场景调整线程和模型驻留策略。
 
-项目针对 ARM 移动芯片优化矩阵计算、批处理、线程调度和内存管理，根据设备能力选择 I8MM/SMMLA 或 ruy（SDOT/NEON）内核。模型下载后即可在设备上完成翻译，无需将文本发送到云端。引擎、模型及训练流程公开，开发者可自行构建、固定模型版本并调整推理参数。
+**觉得 Foxlet 不错或对你的项目有帮助？欢迎在 [GitHub 点个 ⭐ Star](https://github.com/yinvoke/foxlet-translate)。**
+
+## 文档入口
+
+| 想做什么 | 去哪里 |
+|---|---|
+| 下载 AAR、接入 Kotlin API、跑通第一次离线翻译 | [快速开始](docs/getting-started.md) |
+| 查看支持的语向、模型版本和下载大小 | [支持的语言模型](docs/supported-models.md) |
+| 从源码构建 SDK、示例 APK 或主机工具 | [构建](docs/build.md) |
+| 查阅架构、测试、基准和发布说明 | [文档索引](docs/README.md) |
 
 ## ✨ 特性
 
@@ -47,16 +58,6 @@ SDK 通过 `Foxlet.models` 管理模型，通过 `Foxlet.translator` 执行翻�
 - **设备感知调度**：根据内存、低内存标记和快核数量，在 1/2/4/6 个线程档位中自动选择，并支持显式覆盖。
 - **内存生命周期**：模型按需加载，支持空闲自动卸载、`onTrimMemory` 主动释放和双模型 pivot 的内存权衡。
 - **构建与兼容性**：通过链接裁剪与非 JNI 符号隐藏减小原生库体积，支持 16 KB page size，兼容具备和不具备 I8MM 的 ARM64 设备。
-
-## 文档入口
-
-| 目的 | 文档 |
-|---|---|
-| AAR 集成、模型下载与 Kotlin API | [快速开始](docs/getting-started.md) |
-| Android、JNI、引擎与工具的模块职责 | [代码结构与运行时架构](docs/architecture.md) |
-| 开发环境、测试方法与设备基准 | [构建、测试与基准](docs/benchmarking.md) |
-| 发行构建与发布规范 | [发布指南](docs/releasing.md) |
-| 性能报告、原始数据与回归检查 | [benchmark/data/](benchmark/data/README.md) |
 
 ## 📱 兼容配置
 
@@ -139,126 +140,6 @@ Armv8.0-A / API 28 为兼容目标；Android 9 和无 DotProd 的旧设备不在
 
 <!-- BENCHMARK:END -->
 
-## 🌍 支持的语言模型
-
-内置索引包含 **106 个语向模型、54 种语言**，以英语为中转语言：52 个语言标签与英语双向互译（简体与繁体中文分别计为一个标签，语言数合并计为中文），阿塞拜疆语仅支持英→阿，阿尔巴尼亚语仅支持阿→英。
-
-`translatePivot` 使用“源语言→英语”和“英语→目标语言”两个模型完成中转翻译，例如日→中。模型版本与下载信息见 [registry.json](registry.json)；`from` / `to` 语向代码与 `LanguagePair` 一致。上游模型由 Mozilla 随 Firefox 更新。
-
-<details>
-<summary>完整模型列表（106 个语向）</summary>
-
-| 源语言 | 目标语言 | from | to | 版本 | 大小 |
-|---|---|---|---|---|---|
-| 英语 | 南非荷兰语 | `en` | `af` | 2.0 | 36 MB |
-| 南非荷兰语 | 英语 | `af` | `en` | 2.0 | 36 MB |
-| 英语 | 阿拉伯语 | `en` | `ar` | 2.2 | 36 MB |
-| 阿拉伯语 | 英语 | `ar` | `en` | 2.2 | 37 MB |
-| 英语 | 阿塞拜疆语 | `en` | `az` | 1.0 | 21 MB |
-| 英语 | 保加利亚语 | `en` | `bg` | 2.0 | 36 MB |
-| 保加利亚语 | 英语 | `bg` | `en` | 2.0 | 37 MB |
-| 英语 | 孟加拉语 | `en` | `bn` | 1.0 | 21 MB |
-| 孟加拉语 | 英语 | `bn` | `en` | 1.0 | 23 MB |
-| 英语 | 波斯尼亚语 | `en` | `bs` | 2.0 | 36 MB |
-| 波斯尼亚语 | 英语 | `bs` | `en` | 2.0 | 38 MB |
-| 英语 | 加泰罗尼亚语 | `en` | `ca` | 2.0 | 37 MB |
-| 加泰罗尼亚语 | 英语 | `ca` | `en` | 2.0 | 37 MB |
-| 英语 | 捷克语 | `en` | `cs` | 2.0 | 36 MB |
-| 捷克语 | 英语 | `cs` | `en` | 2.0 | 37 MB |
-| 英语 | 丹麦语 | `en` | `da` | 1.0 | 22 MB |
-| 丹麦语 | 英语 | `da` | `en` | 1.0 | 22 MB |
-| 英语 | 德语 | `en` | `de` | 2.1 | 37 MB |
-| 德语 | 英语 | `de` | `en` | 2.0 | 37 MB |
-| 英语 | 希腊语 | `en` | `el` | 1.0 | 21 MB |
-| 希腊语 | 英语 | `el` | `en` | 1.1 | 22 MB |
-| 英语 | 西班牙语 | `en` | `es` | 2.1 | 37 MB |
-| 西班牙语 | 英语 | `es` | `en` | 2.0 | 37 MB |
-| 英语 | 爱沙尼亚语 | `en` | `et` | 2.0 | 36 MB |
-| 爱沙尼亚语 | 英语 | `et` | `en` | 2.0 | 37 MB |
-| 英语 | 巴斯克语 | `en` | `eu` | 2.0 | 36 MB |
-| 巴斯克语 | 英语 | `eu` | `en` | 2.1 | 36 MB |
-| 英语 | 波斯语 | `en` | `fa` | 1.1 | 22 MB |
-| 波斯语 | 英语 | `fa` | `en` | 1.0 | 22 MB |
-| 英语 | 芬兰语 | `en` | `fi` | 2.0 | 36 MB |
-| 芬兰语 | 英语 | `fi` | `en` | 2.0 | 38 MB |
-| 英语 | 法语 | `en` | `fr` | 2.0 | 37 MB |
-| 法语 | 英语 | `fr` | `en` | 2.0 | 37 MB |
-| 英语 | 加利西亚语 | `en` | `gl` | 2.1 | 35 MB |
-| 加利西亚语 | 英语 | `gl` | `en` | 2.1 | 37 MB |
-| 英语 | 古吉拉特语 | `en` | `gu` | 1.0 | 21 MB |
-| 古吉拉特语 | 英语 | `gu` | `en` | 1.0 | 22 MB |
-| 英语 | 希伯来语 | `en` | `he` | 1.0 | 21 MB |
-| 希伯来语 | 英语 | `he` | `en` | 1.0 | 23 MB |
-| 英语 | 印地语 | `en` | `hi` | 1.0 | 22 MB |
-| 印地语 | 英语 | `hi` | `en` | 1.0 | 23 MB |
-| 英语 | 克罗地亚语 | `en` | `hr` | 1.0 | 21 MB |
-| 克罗地亚语 | 英语 | `hr` | `en` | 1.0 | 22 MB |
-| 英语 | 匈牙利语 | `en` | `hu` | 2.1 | 36 MB |
-| 匈牙利语 | 英语 | `hu` | `en` | 2.1 | 37 MB |
-| 英语 | 印尼语 | `en` | `id` | 1.0 | 21 MB |
-| 印尼语 | 英语 | `id` | `en` | 1.0 | 22 MB |
-| 英语 | 冰岛语 | `en` | `is` | 2.0 | 36 MB |
-| 冰岛语 | 英语 | `is` | `en` | 2.0 | 36 MB |
-| 英语 | 意大利语 | `en` | `it` | 2.1 | 37 MB |
-| 意大利语 | 英语 | `it` | `en` | 2.0 | 37 MB |
-| 英语 | 日语 | `en` | `ja` | 2.3 | 50 MB |
-| 日语 | 英语 | `ja` | `en` | 2.1 | 55 MB |
-| 英语 | 卡纳达语 | `en` | `kn` | 1.0 | 21 MB |
-| 卡纳达语 | 英语 | `kn` | `en` | 1.0 | 23 MB |
-| 英语 | 韩语 | `en` | `ko` | 2.1 | 52 MB |
-| 韩语 | 英语 | `ko` | `en` | 2.1 | 54 MB |
-| 英语 | 立陶宛语 | `en` | `lt` | 2.1 | 36 MB |
-| 立陶宛语 | 英语 | `lt` | `en` | 1.0 | 23 MB |
-| 英语 | 拉脱维亚语 | `en` | `lv` | 2.1 | 36 MB |
-| 拉脱维亚语 | 英语 | `lv` | `en` | 1.0 | 22 MB |
-| 英语 | 马拉雅拉姆语 | `en` | `ml` | 1.0 | 21 MB |
-| 马拉雅拉姆语 | 英语 | `ml` | `en` | 1.0 | 23 MB |
-| 英语 | 马拉地语 | `en` | `mr` | 2.0 | 35 MB |
-| 马拉地语 | 英语 | `mr` | `en` | 2.0 | 37 MB |
-| 英语 | 马来语 | `en` | `ms` | 1.0 | 22 MB |
-| 马来语 | 英语 | `ms` | `en` | 1.0 | 22 MB |
-| 英语 | 挪威语(书面) | `en` | `nb` | 2.0 | 22 MB |
-| 挪威语(书面) | 英语 | `nb` | `en` | 2.0 | 22 MB |
-| 英语 | 荷兰语 | `en` | `nl` | 2.1 | 36 MB |
-| 荷兰语 | 英语 | `nl` | `en` | 2.0 | 37 MB |
-| 英语 | 波兰语 | `en` | `pl` | 2.1 | 36 MB |
-| 波兰语 | 英语 | `pl` | `en` | 2.0 | 37 MB |
-| 英语 | 葡萄牙语 | `en` | `pt` | 2.1 | 36 MB |
-| 葡萄牙语 | 英语 | `pt` | `en` | 2.0 | 37 MB |
-| 英语 | 罗马尼亚语 | `en` | `ro` | 1.0 | 22 MB |
-| 罗马尼亚语 | 英语 | `ro` | `en` | 1.0 | 23 MB |
-| 英语 | 俄语 | `en` | `ru` | 2.1 | 35 MB |
-| 俄语 | 英语 | `ru` | `en` | 2.1 | 37 MB |
-| 英语 | 斯洛伐克语 | `en` | `sk` | 2.1 | 36 MB |
-| 斯洛伐克语 | 英语 | `sk` | `en` | 1.0 | 23 MB |
-| 英语 | 斯洛文尼亚语 | `en` | `sl` | 2.1 | 36 MB |
-| 斯洛文尼亚语 | 英语 | `sl` | `en` | 2.1 | 37 MB |
-| 阿尔巴尼亚语 | 英语 | `sq` | `en` | 1.0 | 22 MB |
-| 英语 | 塞尔维亚语 | `en` | `sr` | 2.0 | 35 MB |
-| 塞尔维亚语 | 英语 | `sr` | `en` | 1.0 | 23 MB |
-| 英语 | 瑞典语 | `en` | `sv` | 1.0 | 22 MB |
-| 瑞典语 | 英语 | `sv` | `en` | 1.0 | 23 MB |
-| 英语 | 泰米尔语 | `en` | `ta` | 2.0 | 35 MB |
-| 泰米尔语 | 英语 | `ta` | `en` | 2.0 | 38 MB |
-| 英语 | 泰卢固语 | `en` | `te` | 1.0 | 21 MB |
-| 泰卢固语 | 英语 | `te` | `en` | 1.0 | 23 MB |
-| 英语 | 泰语 | `en` | `th` | 2.0 | 36 MB |
-| 泰语 | 英语 | `th` | `en` | 2.0 | 37 MB |
-| 英语 | 土耳其语 | `en` | `tr` | 1.0 | 21 MB |
-| 土耳其语 | 英语 | `tr` | `en` | 1.0 | 23 MB |
-| 英语 | 乌克兰语 | `en` | `uk` | 2.2 | 36 MB |
-| 乌克兰语 | 英语 | `uk` | `en` | 1.1 | 22 MB |
-| 英语 | 乌尔都语 | `en` | `ur` | 2.0 | 35 MB |
-| 乌尔都语 | 英语 | `ur` | `en` | 2.1 | 36 MB |
-| 英语 | 越南语 | `en` | `vi` | 2.0 | 37 MB |
-| 越南语 | 英语 | `vi` | `en` | 1.0 | 22 MB |
-| 英语 | 中文(简体) | `en` | `zh-Hans` | 2.2 | 52 MB |
-| 中文(简体) | 英语 | `zh-Hans` | `en` | 2.1 | 55 MB |
-| 英语 | 中文(繁体) | `en` | `zh-Hant` | 2.0 | 49 MB |
-| 中文(繁体) | 英语 | `zh-Hant` | `en` | 2.0 | 52 MB |
-
-</details>
-
 ## 📁 仓库结构
 
 ```
@@ -275,137 +156,16 @@ registry.json  Mozilla 模型下载索引
 
 工具和基准 app 不会打包进 AAR。模块职责与上游维护方式见[代码结构与运行时架构](docs/architecture.md)。
 
-## 🚀 快速开始
-
-**0.5.0** 延续 0.4.0 的统一 `Foxlet` 客户端 API；从 0.3.x 升级需要更新调用代码并重新编译，详见 [接入指南](docs/getting-started.md)。
-
-### 1. 下载发行包
-
-直接下载 [v0.5.0 Release](https://github.com/yinvoke/foxlet-translate/releases/tag/v0.5.0) 中的 AAR，无需克隆本仓库或安装 NDK / CMake：
-
-| 文件 | 用途 |
-|---|---|
-| [foxlet-v0.5.0.aar](https://github.com/yinvoke/foxlet-translate/releases/download/v0.5.0/foxlet-v0.5.0.aar) | v0.5.0 SDK |
-| [foxlet-sdk-example-v0.5.0.apk](https://github.com/yinvoke/foxlet-translate/releases/download/v0.5.0/foxlet-sdk-example-v0.5.0.apk) | 可直接安装的 SDK 示例，演示模型管理和离线翻译，使用开发签名 |
-| [SHA256SUMS](https://github.com/yinvoke/foxlet-translate/releases/download/v0.5.0/SHA256SUMS) | 发行文件的 SHA-256 校验值 |
-
-0.5.0 AAR 约 **2.8 MB**，AAR 和 SDK 示例均不包含翻译模型。首次准备某个语向时需要联网下载模型，例如英→简体中文约 **52 MB**；准备完成后可断网翻译。完整下载大小见 [模型索引](registry.json)。
-
-> 0.5.0 提供单一 AAR，内置自有多语言分句规则并移除 Android SentencePiece 训练代码。发布前归档 AAR 为 2,809,980 字节，相比 v0.4.0 缩小 25.75%；最终文件大小及校验值以发行附件为准。设计与配置见 [分句说明](docs/sentence-segmentation.md)。
-
-### 2. 添加依赖和权限
-
-将 AAR 保存为宿主 app 模块的 `app/libs/foxlet-v0.5.0.aar`，在 `app/build.gradle.kts` 中加入：
-
-```kotlin
-android {
-    defaultConfig { minSdk = 28 }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-}
-dependencies {
-    implementation(files("libs/foxlet-v0.5.0.aar"))
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-}
-```
-
-本地 AAR 不带 Maven 依赖元数据，因此需要显式声明协程依赖；宿主 Kotlin JVM target 也应设为 17。
-
-Maven Central 发布配置已准备，**尚未在 Maven Central 上线**，当前通过 GitHub 发行 AAR 接入。
-
-在宿主 `AndroidManifest.xml` 中声明下载模型和检查更新所需的网络权限：
-
-```xml
-<uses-permission android:name="android.permission.INTERNET" />
-```
-
-### 3. 准备模型并翻译
-
-应用长期持有一个 `Foxlet`，模型目录和翻译配置在创建时绑定。默认目录是应用的 `noBackupFilesDir/translation-models`：
-
-```kotlin
-import io.github.yinvoker.foxlet.*
-
-val foxlet = Foxlet.create(context) {
-    translation { threading = Threading.Fixed(2) }
-}
-try {
-    val pair = LanguagePair("en", "zh-Hans")
-    val model = foxlet.models.prepare(pair)
-    val text = foxlet.translator.translate("Hello, world!", model)
-    val batch = foxlet.translator.translate(listOf("Good morning.", "Thank you."), model)
-    val updates = foxlet.models.checkUpdates(setOf(pair))
-    val cleanup = foxlet.models.cleanup(keep = setOf(model.id))
-} finally {
-    foxlet.shutdown()
-}
-```
-
-上述示例需在协程或 `suspend` 函数中调用，包括 `Foxlet.create` 和 `shutdown`。示例在结束时关闭客户端；实际应用应让多个页面复用同一客户端，并在不再使用时统一关闭。`prepare` 优先使用本地最新可用安装，缺失时下载内置版本；`PreparePolicy.LocalOnly` 限制为本地模型。下载、准备和查询返回 `InstalledModel`，用于翻译和删除。`checkUpdates` 查询远端索引，`download(update.target)` 安装指定更新。
-
-线程配置默认为 `Threading.Fixed(1)`，支持固定线程数和 `Threading.Auto(Workload.SINGLE/BATCH/PIVOT)`；`translator.threadingInfo` 提供实际配置。模型默认空闲 60 秒卸载，驻留策略包括 `ModelRetention.Idle`、`AfterRequest` 和 `UntilShutdown`。`unloadModels` 释放运行内存，`models.delete/cleanup` 管理磁盘安装。
-
-模型文件在使用期间保持不可变；更新安装到独立目录，后续翻译显式使用新模型。每个进程同时支持一个活动客户端；`shutdown` 等待正在执行的 native 批次结束并释放资源，完成后允许创建新客户端。
-
-配置、下载进度、错误处理、中转和外部模型用法见 [接入指南](docs/getting-started.md)。
-
-## 🔨 构建
-
-Android AAR 可通过 NDK 在 ARM 或 x86_64 主机交叉编译；主机 smoke CLI
-仅支持 ARM（Apple Silicon / ARM Linux）。本仓库的构建工具链为：
-JDK 17、Android SDK 36（`compileSdk = 36`）、NDK 29.0.13113456、CMake 3.31.6，
-以及仓库 Gradle Wrapper 9.7.1、AGP 9.3.1、Kotlin 2.4.10。
-
-直接集成发行 AAR 无需安装 NDK / CMake；宿主需显式声明协程依赖，推荐版本为
-`kotlinx-coroutines-android:1.10.2`。最低运行系统版本由 `minSdk` 指定，
-`targetSdk` 由宿主应用配置；Android 版本与 API level 对照见
-[Android 官方说明](https://developer.android.com/guide/topics/manifest/uses-sdk-element#ApiLevels)。
-
-```bash
-./gradlew :foxlet:assembleRelease    # SDK AAR
-./gradlew :sdk-example:assembleRelease             # SDK 示例（消费 AAR，开启 R8）
-./gradlew :benchmark-app:assembleDebug             # 基准 app（含评测数据）
-cmake -B build-host -DCMAKE_BUILD_TYPE=Release \
-  -DCOMPILE_TESTS=OFF && cmake --build build-host --target smoke   # 主机 CLI
-```
-
-设备基准结果以 JSON 保存于 app files 目录，包含各阶段内存与 CPU 曲线：
-
-```bash
-adb shell am start -n io.github.yinvoker.foxlet.bench/.MainActivity \
-  --ez autorun true --ei threads 2
-```
-
-源码构建的 AAR 位于 `foxlet/build/outputs/aar/`，文件名为 `foxlet-release.aar`，与上面下载的版本化文件名不同。SDK 示例 APK 位于 `sdk-example/build/outputs/apk/release/sdk-example-release.apk`。
-
-环境配置、SMMLA 测试与设备基准方法见 [构建、测试与基准](docs/benchmarking.md)。
-
 ## ⚠️ 范围与限制
 
 - 最低运行目标、可选指令集、推荐配置与实测边界见 [兼容配置](#-兼容配置)。
 - 随包原生库支持 4 KB / 16 KB page size；宿主 APK 的打包方式及其他原生依赖也需满足
   [16 KB 页面兼容要求](https://developer.android.com/guide/practices/page-sizes)。
 
-## 🗺️ 2026 Roadmap
+## Roadmap
 
-- [x] 基础引擎与 NDK 移植
-- [x] CI 构建与测试
-- [x] AAR 发布
-- [x] GEMM 内核优化
-- [x] Attention 小矩阵计算优化
-- [x] 内存占用与模型释放优化
-- [x] 多线程与调度优化
-- [x] 参数与批处理调优
-- [x] 模型更新检测
-- [x] 本地模型管理
-- [x] 模型下载续传与重试
-- [x] 统一模型管理与翻译 API
-- [x] 构建优化与 16 KB 页面兼容
-- [x] 减小发行包体积
-- [ ] 完善 HTML 翻译支持
-- [ ] 增加 SME2 指令集加速
+- [ ] 完善 HTML 翻译支持（目前为实验性功能）。
+- [ ] 增加 ARM SME2 指令集加速。
 
 ## 🤝 参与贡献
 
